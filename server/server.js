@@ -1,0 +1,29 @@
+const dotenv = require("dotenv");
+dotenv.config();
+
+const express = require("express");
+const cors = require("cors");
+const connectDB = require("./config/db");
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(express.json());
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ message: "JobTrack API is running" });
+});
+
+app.use(notFound);
+app.use(errorHandler);
+
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();

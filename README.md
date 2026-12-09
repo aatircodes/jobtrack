@@ -30,13 +30,14 @@ JobTrack is a MERN stack web application that helps students and job seekers man
 - [Business Rules](#business-rules)
 - [Security](#security)
 - [Error Handling](#error-handling)
+- [Frontend](#frontend)
 - [Testing](#testing)
 - [Deployment Notes](#deployment-notes)
 - [Known Limitations](#known-limitations)
 
 ## Project Status
 
-The backend is complete and tested. It covers authentication, application management and the dashboard summary. The React frontend is still being built, so the feature list above describes the finished project, and this README currently documents the backend only. Frontend setup and screens will be added once that work is done.
+The backend and the React frontend are both complete. The backend covers authentication, application management and the dashboard summary. The frontend provides registration and login, the dashboard, the application list with search, filter and sort, and a form for adding and editing applications. Both parts were tested manually: the API with Postman and the frontend in the browser. There are no automated tests yet.
 
 ## Architecture
 
@@ -44,28 +45,9 @@ The backend is complete and tested. It covers authentication, application manage
 
 ```
 jobtrack/
-├── client/                      React frontend (in progress)
-├── server/
-│   ├── config/
-│   │   └── db.js                MongoDB connection
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── applicationController.js
-│   │   └── dashboardController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js    protect: verifies the JWT
-│   │   └── errorMiddleware.js   notFound and errorHandler
-│   ├── models/
-│   │   ├── User.js
-│   │   └── Application.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── applicationRoutes.js
-│   │   └── dashboardRoutes.js
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-└── README.md
+├── client/       React frontend: pages, components, routes and API service (Vite, Tailwind CSS)
+├── server/       Express API: models, controllers, routes and middleware (MongoDB, Mongoose)
+└── README.md     Project documentation
 ```
 
 ### How a request is handled
@@ -86,7 +68,7 @@ The server starts listening only after the database connection succeeds.
 - A MongoDB Atlas cluster and its connection string
 - Postman or a similar tool for trying the API
 
-### Setup
+### Server setup
 
 Run these commands inside the `server/` folder:
 
@@ -121,6 +103,30 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `npm start` | Starts the server with Node |
 
 To check that it is running, open `http://localhost:5000/api/health`. It returns `{ "message": "JobTrack API is running" }`.
+
+### Client setup
+
+Start the server first. Then run these commands inside the `client/` folder:
+
+```
+cd client
+npm install
+Copy-Item .env.example .env
+```
+
+Use `cp .env.example .env` on macOS or Linux. The client needs one variable:
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Base URL of the API, including `/api`. For local development: `http://localhost:5000/api`. |
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Starts the Vite dev server at `http://localhost:5173` |
+| `npm run build` | Creates a production build in `dist/` |
+| `npm run lint` | Runs ESLint |
+
+The address `http://localhost:5173` must match `CLIENT_URL` in the server's `.env`, otherwise the browser blocks the requests through CORS.
 
 ## API Reference
 
@@ -322,9 +328,43 @@ Validation errors also include an `errors` array that lists each problem. Stack 
 | Duplicate key (for example a registered email) | 409 |
 | Unexpected server error | 500, message is `Server error` in production |
 
+## Frontend
+
+The client is built with React 19, Vite, Tailwind CSS v4, React Router and axios.
+
+### Screens and routes
+
+| Route | Page | Access |
+|---|---|---|
+| `/register` | Register | Public |
+| `/login` | Login | Public |
+| `/dashboard` | Dashboard | Private |
+| `/applications` | Application list | Private |
+| `/applications/new` | Add application | Private |
+| `/applications/:id/edit` | Edit application | Private |
+
+Any other address redirects to `/dashboard`, and a user who is not logged in is then sent on to `/login`.
+
+- **Register and Login.** Registration checks required fields, the 6-character minimum and matching passwords, then redirects to Login with a confirmation message. Server errors, such as a duplicate email or a wrong password, are shown above the form.
+- **Dashboard.** Cards for the total and for each status, the selection rate with a simple progress bar, a follow-up panel (overdue, due today, and upcoming within 7 days), the five most recent applications, and an Add application button.
+- **Application list.** A table with search by company or position, a status filter, and sorting by applied date. The search box waits 400 ms after typing stops before it sends a request. Each row has an Edit link and a Delete action that asks for confirmation inside the row before anything is sent.
+- **Add and edit.** One form component serves both pages. When adding, the applied date defaults to today and the status to Applied. When editing, the page loads the record first and fills the form with its current values. After a successful save, the list shows the server's confirmation message.
+
+### How the client works
+
+- **Session.** After login the token is stored in `localStorage` under the key `token`, and an axios request interceptor adds it to every request as `Authorization: Bearer <token>`. On page load, `AuthContext` restores the session by calling `GET /auth/me`. The `ProtectedRoute` component waits for that check before deciding whether to show a page or redirect to Login.
+- **Expired or invalid sessions.** If a request returns 401 while a token is stored, a response interceptor removes the token and sends the user to `/login`. A failed login has no stored token, so its error message reaches the form instead.
+- **Dates.** Dates are sent to the API as `YYYY-MM-DD` and shown as, for example, `9 Dec 2026`. They are read from the stored text and never converted through a time zone, so a date cannot shift by a day. Today's date, used for form defaults and for follow-up reminders, comes from the browser's local calendar.
+- **States.** Loading, error and empty states are shown on the dashboard and the application list, and save and delete confirmations appear as short messages above the content.
+- **Design.** Inter is installed through the `@fontsource-variable/inter` package, so no external font request is made. The palette is neutral, and colour is used only for the four status badges and for error and success messages.
+
 ## Testing
 
-The API was tested manually with Postman against a local server and a MongoDB Atlas database. There are no automated tests yet.
+Both parts of the project were tested manually. There are no automated tests yet.
+
+### Backend
+
+The API was tested with Postman against a local server and a MongoDB Atlas database.
 
 | Area | Coverage |
 |---|---|
@@ -336,9 +376,28 @@ Two accounts were used to check user isolation: one user could not read, update 
 
 Tip for Postman: when the Authorization tab is set to Bearer Token, it overrides a manually typed Authorization header. Set the tab to No Auth when testing a missing or wrong-scheme token.
 
+### Frontend
+
+The client was tested in the browser against the running API, using a checklist for each page.
+
+| Area | Coverage |
+|---|---|
+| Register and login | Empty and invalid input, mismatched passwords, duplicate email, wrong password, redirect after login, redirect away from the login page when already logged in |
+| Session | Refresh keeps the user logged in, logout removes the token, private pages redirect to Login without a token, direct URLs load correctly |
+| Application list | Empty state, search, status filter, sort, no-match state with Clear filters, inline delete confirmation and cancel, save and delete messages, error state when the API is stopped and recovery when it returns |
+| Add and edit | Required-field messages, default date and status, prefilled values on edit, status change, clearing optional fields, unknown and malformed ids |
+| Dashboard | Empty account, status counts, selection rate, each follow-up group, links to the edit page, five most recent applications, error state when the API is stopped |
+| Layout | Pages checked at a 375 px width with no horizontal page scroll |
+
+Two accounts were used in separate browser sessions to check user isolation. One user's applications did not appear in the other user's list or dashboard, opening another user's edit address showed "Application not found", the owner's records were unchanged afterwards, and switching accounts in one window showed no leftover data.
+
+`npm run lint` reports no problems, and `npm run build` completes successfully.
+
 ## Deployment Notes
 
-- Set `NODE_ENV=production` and confirm that a failing request returns only `{ "message": ... }`, with no stack trace.
+- Set `NODE_ENV=production` and confirm that a failing request returns only `{ "message": ... }`, with no stack trace. This was checked locally for a 401 and a 404 response, and it should be repeated on the deployed server.
+- The client reads `VITE_API_URL` when it is built, so set it to the deployed API address before running `npm run build`. The server's `CLIENT_URL` must match the address the client is served from.
+- The client uses browser routing, so the host must send every path to `index.html`. Otherwise, refreshing a page such as `/applications` returns a 404 from the host.
 - Generate a new `JWT_SECRET` locally for production and set `CLIENT_URL` to the deployed frontend origin.
 - Install with `npm install --omit=dev` on the server.
 - `npm audit` currently reports 2 moderate findings that come from nodemon, which is a development dependency only. Do not run `npm audit fix --force`.
@@ -348,3 +407,9 @@ Tip for Postman: when the Authorization tab is set to Bearer Token, it overrides
 - The list endpoint has no pagination. It returns all of a user's applications, which is fine for a personal tracker.
 - Follow-up reminders are shown on the dashboard only. There are no emails or browser notifications.
 - Tests are manual. Automated tests are not part of this version.
+- The login token is kept in `localStorage`. This is simple and survives a refresh, but script injected into the page could read it, so the client avoids rendering unescaped user content. Using an HTTP-only cookie would be the alternative.
+- In development, React's StrictMode mounts components twice, so the browser shows two `GET /auth/me` requests on page load. A production build sends one.
+- If the API cannot be reached when the page loads, the session cannot be verified and the user is sent to the login page without an error message.
+- The dashboard works out follow-up groups when it loads. A page left open past midnight shows the previous day's groups until it is reloaded.
+- While the application list refetches after a search, filter or sort change, the previous results stay on screen and no loading text is shown.
+- After logging in, the user always lands on the dashboard, not on the page they first asked for, and an unknown address redirects to the dashboard instead of showing a not-found page.

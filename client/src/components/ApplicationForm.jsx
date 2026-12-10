@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { getToday } from "../utils/date";
 
 const inputClass =
-  "mt-1.5 block h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900";
+  "mt-1.5 block h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600";
 
 const STATUSES = ["Applied", "Interview", "Selected", "Rejected"];
 const JOB_TYPES = ["On-site", "Hybrid", "Remote"];
@@ -59,7 +59,10 @@ function ApplicationForm({ application, onSubmit, submitting, error }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {shownError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {shownError}
         </div>
       )}
@@ -171,11 +174,11 @@ function ApplicationForm({ application, onSubmit, submitting, error }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div className="flex items-center gap-3 border-t border-stone-200 pt-5">
         <button
           type="submit"
           disabled={submitting}
-          className="h-10 rounded-md bg-stone-900 px-5 text-sm font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-10 rounded-md bg-brand-600 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting
             ? "Saving..."
@@ -185,7 +188,7 @@ function ApplicationForm({ application, onSubmit, submitting, error }) {
         </button>
         <Link
           to="/applications"
-          className="text-sm font-medium text-stone-500 transition-colors hover:text-stone-900"
+          className="inline-flex h-10 items-center rounded-md border border-stone-300 px-4 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
         >
           Cancel
         </Link>

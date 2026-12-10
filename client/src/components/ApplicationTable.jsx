@@ -16,9 +16,9 @@ function ApplicationTable({ applications, onDelete }) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
       <table className="min-w-full text-left text-sm">
-        <thead className="border-b border-stone-200 bg-stone-50 text-xs font-medium text-stone-500">
+        <thead className="border-b border-stone-200 bg-stone-50 text-xs font-semibold uppercase tracking-wide text-stone-500">
           <tr>
             <th className="px-4 py-3">Company</th>
             <th className="px-4 py-3">Position</th>
@@ -31,7 +31,14 @@ function ApplicationTable({ applications, onDelete }) {
         </thead>
         <tbody className="divide-y divide-stone-200">
           {applications.map((application) => (
-            <tr key={application._id} className="hover:bg-stone-50">
+            <tr
+              key={application._id}
+              className={
+                confirmingId === application._id
+                  ? "bg-red-50"
+                  : "hover:bg-stone-50"
+              }
+            >
               <td className="px-4 py-3 font-medium text-stone-900">
                 {application.company}
               </td>
@@ -77,7 +84,7 @@ function ApplicationTable({ applications, onDelete }) {
                   <div className="flex items-center gap-4">
                     <Link
                       to={`/applications/${application._id}/edit`}
-                      className="font-medium text-stone-900 underline underline-offset-2"
+                      className="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700"
                     >
                       Edit
                     </Link>

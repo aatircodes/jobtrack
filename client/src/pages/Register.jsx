@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 const inputClass =
-  "mt-1.5 block h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900";
+  "mt-1.5 block h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600";
 
 function Register() {
   const navigate = useNavigate();
@@ -51,11 +51,14 @@ function Register() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <p className="mb-6 text-center text-sm font-semibold text-stone-900">
-          JobTrack
-        </p>
+        <div className="mb-6 flex items-center justify-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-base font-bold text-white">
+            J
+          </span>
+          <span className="text-lg font-semibold text-stone-900">JobTrack</span>
+        </div>
 
-        <div className="rounded-lg border border-stone-200 bg-white p-6 sm:p-8">
+        <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-semibold tracking-tight">
             Create your account
           </h1>
@@ -65,7 +68,10 @@ function Register() {
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             {error && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div
+                role="alert"
+                className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+              >
                 {error}
               </div>
             )}
@@ -132,7 +138,7 @@ function Register() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-10 w-full rounded-md bg-stone-900 text-sm font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-10 w-full rounded-md bg-brand-600 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Creating account..." : "Create account"}
             </button>
@@ -143,7 +149,7 @@ function Register() {
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-medium text-stone-900 underline underline-offset-2"
+            className="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700"
           >
             Log in
           </Link>

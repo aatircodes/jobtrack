@@ -7,7 +7,7 @@ import StatusBadge from "../components/StatusBadge";
 import { formatDate, getToday } from "../utils/date";
 
 const primaryButtonClass =
-  "inline-flex h-10 items-center rounded-md bg-stone-900 px-4 text-sm font-medium text-white transition-colors hover:bg-stone-700";
+  "inline-flex h-10 items-center rounded-md bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700";
 
 // One group of follow-ups (overdue, due today or upcoming)
 function FollowUpGroup({ title, items, titleClass }) {
@@ -29,7 +29,7 @@ function FollowUpGroup({ title, items, titleClass }) {
             <div>
               <Link
                 to={`/applications/${item._id}/edit`}
-                className="font-medium text-stone-900 underline underline-offset-2"
+                className="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700"
               >
                 {item.company}
               </Link>
@@ -109,7 +109,7 @@ function Dashboard() {
             </div>
 
             {/* Selection rate */}
-            <div className="rounded-lg border border-stone-200 bg-white p-5">
+            <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="text-sm text-stone-500">Selection rate</p>
                 <p className="text-2xl font-semibold tabular-nums tracking-tight">
@@ -118,7 +118,7 @@ function Dashboard() {
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200">
                 <div
-                  className="h-full rounded-full bg-stone-900"
+                  className="h-full rounded-full bg-brand-600"
                   style={{ width: `${summary.selectionRate}%` }}
                 />
               </div>
@@ -131,7 +131,7 @@ function Dashboard() {
             {/* Follow-ups */}
             <section>
               <h2 className="text-base font-semibold">Follow-ups</h2>
-              <div className="mt-3 space-y-5 rounded-lg border border-stone-200 bg-white p-5">
+              <div className="mt-3 space-y-5 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
                 <FollowUpGroup
                   title="Overdue"
                   items={summary.followUps.overdue}
@@ -185,7 +185,7 @@ function Dashboard() {
                 </div>
               ) : (
                 <>
-                  <div className="mt-3 overflow-x-auto rounded-lg border border-stone-200 bg-white">
+                  <div className="mt-3 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
                     <table className="min-w-full text-left text-sm">
                       <thead className="border-b border-stone-200 bg-stone-50 text-xs font-medium text-stone-500">
                         <tr>
@@ -217,7 +217,7 @@ function Dashboard() {
                   </div>
                   <Link
                     to="/applications"
-                    className="mt-3 inline-block text-sm font-medium text-stone-900 underline underline-offset-2"
+                    className="mt-3 inline-block text-sm font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700"
                   >
                     View all applications
                   </Link>

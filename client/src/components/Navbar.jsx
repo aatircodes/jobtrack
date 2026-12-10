@@ -4,8 +4,8 @@ import { useAuth } from "../context/AuthContext";
 const linkClass = ({ isActive }) =>
   `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
     isActive
-      ? "bg-stone-100 text-stone-900"
-      : "text-stone-500 hover:text-stone-900"
+      ? "bg-brand-50 text-brand-700"
+      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
   }`;
 
 function Navbar() {
@@ -18,13 +18,16 @@ function Navbar() {
   };
 
   return (
-    <header className="border-b border-stone-200 bg-white">
+    <header className="border-b border-stone-200 bg-white shadow-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-4 sm:gap-6">
           <Link
             to="/dashboard"
-            className="text-sm font-semibold text-stone-900"
+            className="flex items-center gap-2 text-base font-semibold text-stone-900"
           >
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
+              J
+            </span>
             JobTrack
           </Link>
           <nav className="flex items-center gap-1">
@@ -46,7 +49,7 @@ function Navbar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="text-sm font-medium text-stone-500 transition-colors hover:text-stone-900"
+            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
           >
             Log out
           </button>

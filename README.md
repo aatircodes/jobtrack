@@ -3,6 +3,13 @@
 
 JobTrack is a MERN stack web application that helps students and job seekers manage and track their job applications.
 
+## Live Demo
+
+- Frontend: https://jobtrack-chi-kohl.vercel.app
+- API: https://jobtrack-tdox.onrender.com/api (health check: https://jobtrack-tdox.onrender.com/api/health)
+
+The API runs on a Render free instance, which goes to sleep after a period of inactivity. The first request after that can take about a minute, so open the frontend a few minutes before using it.
+
 ## Features
 
 - User registration and login
@@ -22,7 +29,7 @@ JobTrack is a MERN stack web application that helps students and job seekers man
 
 ## Contents
 
-- [Project Status](#project-status)
+- [Live Demo](#live-demo)
 - [Architecture](#architecture)
 - [Getting Started](#getting-started)
 - [API Reference](#api-reference)
@@ -34,10 +41,6 @@ JobTrack is a MERN stack web application that helps students and job seekers man
 - [Testing](#testing)
 - [Deployment Notes](#deployment-notes)
 - [Known Limitations](#known-limitations)
-
-## Project Status
-
-The backend and the React frontend are both complete. The backend covers authentication, application management and the dashboard summary. The frontend provides registration and login, the dashboard, the application list with search, filter and sort, and a form for adding and editing applications. Both parts were tested manually: the API with Postman and the frontend in the browser. There are no automated tests yet.
 
 ## Architecture
 
@@ -356,7 +359,7 @@ Any other address redirects to `/dashboard`, and a user who is not logged in is 
 - **Expired or invalid sessions.** If a request returns 401 while a token is stored, a response interceptor removes the token and sends the user to `/login`. A failed login has no stored token, so its error message reaches the form instead.
 - **Dates.** Dates are sent to the API as `YYYY-MM-DD` and shown as, for example, `9 Dec 2026`. They are read from the stored text and never converted through a time zone, so a date cannot shift by a day. Today's date, used for form defaults and for follow-up reminders, comes from the browser's local calendar.
 - **States.** Loading, error and empty states are shown on the dashboard and the application list, and save and delete confirmations appear as short messages above the content.
-- **Design.** Inter is installed through the `@fontsource-variable/inter` package, so no external font request is made. The palette is neutral, and colour is used only for the four status badges and for error and success messages.
+- **Design.** Inter is installed through the `@fontsource-variable/inter` package, so no external font request is made. The page and text colours are neutral stone shades. A single indigo accent is used for the main buttons, links, the active navigation item, the progress bar and the edge of the statistic cards. The four status badges and the error and success messages keep their own colours.
 
 ## Testing
 
@@ -395,18 +398,23 @@ Two accounts were used in separate browser sessions to check user isolation. One
 
 ## Deployment Notes
 
-- Set `NODE_ENV=production` and confirm that a failing request returns only `{ "message": ... }`, with no stack trace. This was checked locally for a 401 and a 404 response, and it should be repeated on the deployed server.
+- `NODE_ENV=production` is set on the deployed server. On the live API, a request without a token returned 401 with only `{ "message": "Not authorized, token missing" }`, and an unknown route returned 404 with only `{ "message": ... }`. Neither response contained a stack trace.
 - The client reads `VITE_API_URL` when it is built, so set it to the deployed API address before running `npm run build`. The server's `CLIENT_URL` must match the address the client is served from.
 - The client uses browser routing, so the host must send every path to `index.html`. Otherwise, refreshing a page such as `/applications` returns a 404 from the host.
 - Generate a new `JWT_SECRET` locally for production and set `CLIENT_URL` to the deployed frontend origin.
 - Install with `npm install --omit=dev` on the server.
-- `npm audit` currently reports 2 moderate findings that come from nodemon, which is a development dependency only. Do not run `npm audit fix --force`.
+- `npm audit` currently reports 2 moderate findings that come from nodemon, which is a development dependency only. Do not run `npm audit fix --force`. The install on Render uses `npm install --omit=dev`, and its build log reported 0 vulnerabilities.
+- The API runs on a Render free web service with the root directory set to `server`, the build command `npm install --omit=dev` and the start command `npm start`. Render supplies `PORT`, and the server listens on `0.0.0.0`.
+- The client runs on Vercel with the root directory set to `client`. `VITE_API_URL` is the Render API address ending in `/api`, and `client/vercel.json` rewrites every path to `index.html`.
+- The live API's `CLIENT_URL` is the exact Vercel production address with no trailing slash. A CORS preflight request from that origin returned 204 with the same origin in the response header. A request from another origin still received the Vercel address in that header, so the browser blocks it.
+- MongoDB Atlas allows access from `0.0.0.0/0`, because Render's free tier has no fixed outbound address. Access therefore depends on the database credentials. The password is generated by Atlas and kept out of the repository. A production system would use fixed outbound addresses or private networking.
+- On the deployed site, registration, login, logout, adding, editing and deleting an application, and a refresh on `/applications` and on an edit address were checked manually in the browser.
+- The two-account user isolation test was repeated on the deployed site in the browser and gave the same results as the local tests. The layout was checked again at a 375 px width after the interface restyle.
 
 ## Known Limitations
 
 - The list endpoint has no pagination. It returns all of a user's applications, which is fine for a personal tracker.
 - Follow-up reminders are shown on the dashboard only. There are no emails or browser notifications.
-- Tests are manual. Automated tests are not part of this version.
 - The login token is kept in `localStorage`. This is simple and survives a refresh, but script injected into the page could read it, so the client avoids rendering unescaped user content. Using an HTTP-only cookie would be the alternative.
 - In development, React's StrictMode mounts components twice, so the browser shows two `GET /auth/me` requests on page load. A production build sends one.
 - If the API cannot be reached when the page loads, the session cannot be verified and the user is sent to the login page without an error message.

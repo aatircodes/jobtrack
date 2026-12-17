@@ -10,6 +10,13 @@ JobTrack is a MERN stack web application that helps students and job seekers man
 
 The API runs on a Render free instance, which goes to sleep after a period of inactivity. The first request after that can take about a minute, so open the frontend a few minutes before using it.
 
+## Project Documents
+
+The project report, the cover page and the presentation slides are in the `docs/` folder.
+
+- `docs/Project_Report.pdf`: the project report
+- `docs/Project_Presentation.pptx`: the presentation slides
+
 ## Features
 
 - User registration and login
